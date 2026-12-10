@@ -82,10 +82,8 @@ RULES = [
     ),
 ]
 
-
 def is_comment(line):
     stripped = line.strip()
-
     prefixes = (
         "#",
         "//",
@@ -93,37 +91,27 @@ def is_comment(line):
         "*",
         "*/"
     )
-
     return stripped.startswith(prefixes)
-
 
 def scan_file(path, root, max_size):
     findings = []
-
     try:
         if path.stat().st_size > max_size:
             return findings
-
         content = path.read_text(
             encoding="utf-8",
             errors="replace"
         )
-
     except OSError:
         return findings
-
     for line_number, line in enumerate(
         content.splitlines(),
         start=1
     ):
-
         if is_comment(line):
             continue
-
         for rule, severity, pattern, description in RULES:
-
             if re.search(pattern, line, re.IGNORECASE):
-
                 findings.append(
                     Finding(
                         rule=rule,
@@ -141,35 +129,24 @@ def scan_file(path, root, max_size):
 def scan_directory(root, max_size):
     findings = []
     scanned = 0
-
     for path in root.rglob("*"):
-
         if not path.is_file():
             continue
-
         if any(part in SKIP_DIRS for part in path.parts):
             continue
-
         if path.suffix.lower() not in EXTENSIONS:
             continue
-
         scanned += 1
-
         findings.extend(
             scan_file(path, root, max_size)
         )
-
     return findings, scanned
 
-
 def analyze_findings(findings):
-
     rule_ids = {
         finding.rule for finding in findings
     }
-
     notes = []
-
     if (
         "ONNX_CUSTOM_OP_LOAD" in rule_ids
         and (
@@ -184,18 +161,15 @@ def analyze_findings(findings):
         )
 
     if "ONNX_CUSTOM_OP_LOAD" in rule_ids:
-
         notes.append(
             "Review custom operator registration. Ensure "
             "library paths are trusted, integrity-verified "
             "and not controlled by untrusted users."
         )
-
     return notes
 
 
 def print_results(root, findings, scanned):
-
     print("=" * 65)
     print("          ONNX CUSTOM OPERATOR SECURITY SCANNER")
     print("=" * 65)
@@ -205,39 +179,30 @@ def print_results(root, findings, scanned):
     print(f"Findings: {len(findings)}")
 
     print("\n" + "-" * 65)
-
     for finding in findings:
-
         print(
             f"\n[{finding.severity}] "
             f"{finding.rule}"
         )
-
         print(
             f"File: {finding.file}:{finding.line}"
         )
-
         print(
             f"Description: {finding.description}"
         )
-
         print(
             f"Code: {finding.code}"
         )
-
     notes = analyze_findings(findings)
 
     if notes:
-
         print("\n" + "=" * 65)
         print("SECURITY REVIEW NOTES")
         print("=" * 65)
-
         for note in notes:
             print(f"\n[!] {note}")
 
     if not findings:
-
         print("\nNo matching patterns found.")
 
     print("\n" + "=" * 65)
@@ -247,11 +212,9 @@ def print_results(root, findings, scanned):
 
 
 def main():
-
     parser = argparse.ArgumentParser(
         description="Static ONNX custom operator security scanner."
     )
-
     parser.add_argument(
         "target",
         nargs="?",
@@ -273,25 +236,18 @@ def main():
     )
 
     args = parser.parse_args()
-
     root = Path(args.target).expanduser().resolve()
-
     if not root.exists() or not root.is_dir():
-
         print(
             f"Invalid directory: {root}",
             file=sys.stderr
         )
-
         return 2
-
     findings, scanned = scan_directory(
         root,
         args.max_size
     )
-
     if args.json:
-
         output = {
             "target": str(root),
             "files_scanned": scanned,
@@ -302,21 +258,16 @@ def main():
             ],
             "review_notes": analyze_findings(findings)
         }
-
         print(
             json.dumps(output, indent=4)
         )
-
     else:
-
         print_results(
             root,
             findings,
             scanned
         )
-
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
