@@ -1,6 +1,6 @@
 # ONNX Custom Operator Loading – Local Privilege Escalation
 
-This repository documents a local privilege-escalation vulnerability in ONNX model-loading mechanism. Documented in [HackTricks](https://hacktricks.wiki/en/AI/AI-Models-RCE.html), it doesn't have a CVE.
+This repository documents a local privilege-escalation vulnerability in [ONNX](https://onnx.ai/) model-loading mechanism. Documented in [HackTricks](https://hacktricks.wiki/en/AI/AI-Models-RCE.html), it doesn't have a CVE.
 
 The vulnerability arises from the combination of:
 
