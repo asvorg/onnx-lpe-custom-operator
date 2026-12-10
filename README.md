@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository documents a local privilege-escalation vulnerability in ONNX model-loading mechanism.
+This repository documents a local privilege-escalation vulnerability in ONNX model-loading mechanism. Documented in [HackTricks](https://hacktricks.wiki/en/AI/AI-Models-RCE.html), it doesn't have a CVE.
 
 The vulnerability arises from the combination of:
 
@@ -52,6 +52,10 @@ On Linux, ELF shared-library constructors can execute during library loading, be
 
 Consequently, a writable model package can become a native-code execution boundary.
 
+## Usage
+
+Compile the binary with `g++ -shared -fPIC -o poc.so poc.cpp` and include the resulting `.so` in the ONNX manifest under `custom-operators`
+
 ## Root Cause
 
 The primary issue is a trust-boundary violation.
@@ -98,7 +102,7 @@ This represents a potential complete compromise of the affected host.
 | Weakness | CWE-250 – Execution with Unnecessary Privileges |
 | Related weakness | CWE-829 – Inclusion of Functionality from Untrusted Control Sphere |
 | Attack vector | Local |
-| Required access | Write access to model package |
+| Required access | Write access to model package, write access to the manifest |
 | Potential impact | Root-level code execution |
 | Confidentiality | High |
 | Integrity | High |
