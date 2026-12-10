@@ -44,7 +44,7 @@ The `inside()` function checks whether the resolved library path is inside the m
 
 However, this only prevents path traversal. It does not establish whether the library is trusted or whether an unprivileged user can modify it.
 
-ONNX Runtime loads native shared libraries when registering custom operators.
+ONNX Runtime loads native shared libraries when registering [custom operators](https://onnxruntime.ai/docs/reference/operators/add-custom-op.html).
 
 On Linux, ELF shared-library constructors can execute during library loading, before custom-operator registration completes.
 
